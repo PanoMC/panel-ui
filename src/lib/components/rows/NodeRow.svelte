@@ -31,10 +31,22 @@
           <i class="fas fa-eye me-2"></i>
           {$_('buttons.view')}
         </a>
-        <button type="button" class="dropdown-item" on:click={onRename}>
-          <i class="fa-solid fa-pen me-2"></i>
-          {$_('pages.servers.nodes.rename-action')}
-        </button>
+        {#if panoHost}
+          <!-- Managed on panomc.com: no rename, no delete, the link goes there instead. -->
+          <a
+            class="dropdown-item"
+            href={panoHostManageUrl(node)}
+            target="_blank"
+            rel="noopener noreferrer">
+            <i class="fa-solid fa-arrow-up-right-from-square me-2"></i>
+            {$_('pages.servers.nodes.pano-host-manage')}
+          </a>
+        {:else}
+          <button type="button" class="dropdown-item" on:click={onRename}>
+            <i class="fa-solid fa-pen me-2"></i>
+            {$_('pages.servers.nodes.rename-action')}
+          </button>
+        {/if}
         {#if canUpdate}
           <button type="button" class="dropdown-item" disabled={updating} on:click={onUpdate}>
             {#if updating}
@@ -45,10 +57,12 @@
             {$_('pages.servers.nodes.update-title')}
           </button>
         {/if}
-        <button type="button" class="dropdown-item link-danger" on:click={onDelete}>
-          <i class="fa-solid fa-trash me-2"></i>
-          {$_('buttons.delete')}
-        </button>
+        {#if !panoHost}
+          <button type="button" class="dropdown-item link-danger" on:click={onDelete}>
+            <i class="fa-solid fa-trash me-2"></i>
+            {$_('buttons.delete')}
+          </button>
+        {/if}
       </div>
     </div>
   </th>
@@ -68,6 +82,21 @@
       <!-- A local node kept from before this Pano moved to Pano Host: shown, never started. -->
       <span class="badge text-bg-secondary ms-1"
         >{$_('pages.servers.nodes.local-unavailable-hosted')}</span>
+    {/if}
+    {#if panoHost}
+      <span
+        class="badge text-bg-primary ms-1"
+        data-node-pano-host
+        use:tooltip={[$_('pages.servers.nodes.pano-host-managed'), { placement: 'top' }]}>
+        {$_('pages.servers.nodes.pano-host-badge')}
+      </span>
+      {#if node.hostUnavailable}
+        <span
+          class="badge text-bg-secondary ms-1"
+          use:tooltip={[$_('pages.servers.nodes.pano-host-unlinked-hint'), { placement: 'top' }]}>
+          {$_('pages.servers.nodes.pano-host-unlinked')}
+        </span>
+      {/if}
     {/if}
   </td>
   <td class="align-middle text-break">
@@ -181,11 +210,13 @@
   import { formatBytes } from '$lib/string.util.js';
   import {
     getNodeDisplayName,
+    isPanoHostNode,
     nodeBootstrapBadge,
     NodeKinds,
     NodeRuntimes,
     nodeStatusColour,
     nodeStatusLabel,
+    panoHostManageUrl,
   } from '$lib/nodes.util.js';
   import tooltip from '$lib/tooltip.util';
 
@@ -198,6 +229,8 @@
   export let selected = false;
 
   const dispatch = createEventDispatcher();
+
+  $: panoHost = isPanoHostNode(node);
 
   /** A download path of this Pano only; anything else gets no link. */
   function safePath(path) {

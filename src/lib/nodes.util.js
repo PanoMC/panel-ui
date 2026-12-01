@@ -12,6 +12,31 @@ import ApiUtil from '$lib/api.util.js';
 import { errorCode, errorDetails } from '$lib/apiError.util.js';
 import { isEndpointUnavailable } from '$lib/servers.util.js';
 import { formatBytes } from '$lib/string.util.js';
+import { PANO_WEBSITE_URL } from '$lib/variables.js';
+
+/**
+ * A Pano Host Minecraft server the control plane paired with this hosted Pano (`managedBy = PANO_HOST`):
+ * renamed, unlinked and deleted on panomc.com only, never from the panel.
+ * @param {object | null | undefined} node
+ */
+export function isPanoHostNode(node) {
+  return String(node?.managedBy || '').toUpperCase() === 'PANO_HOST';
+}
+
+/**
+ * Where a Pano Host node is managed: the control plane's link when Pano has one, else the
+ * website's "My services" page. Only http(s) links are ever used.
+ * @param {object | null | undefined} node
+ */
+export function panoHostManageUrl(node) {
+  const url = node?.hostManageUrl;
+
+  if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
+    return url;
+  }
+
+  return `${String(PANO_WEBSITE_URL || 'https://panomc.com').replace(/\/+$/, '')}/host/manage`;
+}
 
 /** Where the node runs (§2.1). */
 export const NodeKinds = Object.freeze({

@@ -1295,6 +1295,7 @@ const SERVER_ERROR_KEYS = Object.freeze({
   NODE_NOT_CONNECTED: 'pages.servers.errors.node-offline',
   NODE_NOT_EXISTS: 'pages.servers.errors.node-not-exists',
   LOCAL_NODE_DISABLED_HOSTED: 'pages.servers.nodes.local-hosted',
+  NODE_MANAGED_BY_PANO_HOST: 'pages.servers.nodes.pano-host-managed-error',
   SERVER_NOT_MANAGED: 'pages.servers.errors.not-managed',
   // §2.4.16 — the node adopted this process across its own restart, so it holds no stdin pipe
   // for it, and the plugin that could have relayed the command is not connected either.

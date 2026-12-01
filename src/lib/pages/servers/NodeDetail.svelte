@@ -9,14 +9,26 @@
       </PageNav>
     </div>
     <div slot="right">
-      <button
-        type="button"
-        class="btn btn-sm btn-link link-danger"
-        aria-label={$_('buttons.delete')}
-        use:tooltip={[$_('buttons.delete'), { placement: 'bottom' }]}
-        onclick={() => deleteNodeModal?.show(node)}>
-        <i class="fa-solid fa-trash" aria-hidden="true"></i>
-      </button>
+      {#if panoHost}
+        <!-- A Pano Host server: unlinked or deleted on panomc.com, never here. -->
+        <a
+          class="btn btn-sm btn-link"
+          href={panoHostManageUrl(node)}
+          target="_blank"
+          rel="noopener noreferrer">
+          <i class="fa-solid fa-arrow-up-right-from-square me-1" aria-hidden="true"></i>
+          {$_('pages.servers.nodes.pano-host-manage')}
+        </a>
+      {:else}
+        <button
+          type="button"
+          class="btn btn-sm btn-link link-danger"
+          aria-label={$_('buttons.delete')}
+          use:tooltip={[$_('buttons.delete'), { placement: 'bottom' }]}
+          onclick={() => deleteNodeModal?.show(node)}>
+          <i class="fa-solid fa-trash" aria-hidden="true"></i>
+        </button>
+      {/if}
     </div>
   </PageActions>
 
@@ -43,6 +55,24 @@
       <span slot="left" class="d-inline-flex align-items-center gap-2 text-break">
         {getNodeDisplayName(node)}
         <span class="badge text-bg-{nodeStatusColour(node)}">{$_(nodeStatusLabel(node))}</span>
+        {#if panoHost}
+          <span
+            class="badge text-bg-primary"
+            data-node-pano-host
+            use:tooltip={[$_('pages.servers.nodes.pano-host-managed'), { placement: 'bottom' }]}>
+            {$_('pages.servers.nodes.pano-host-badge')}
+          </span>
+          {#if node?.hostUnavailable}
+            <span
+              class="badge text-bg-secondary"
+              use:tooltip={[
+                $_('pages.servers.nodes.pano-host-unlinked-hint'),
+                { placement: 'bottom' },
+              ]}>
+              {$_('pages.servers.nodes.pano-host-unlinked')}
+            </span>
+          {/if}
+        {/if}
       </span>
       <span slot="right" class="d-flex flex-wrap align-items-center justify-content-end gap-2">
         <!-- §2.4.30: how often the usage rows below move. -->
@@ -230,6 +260,7 @@
     forgetNode,
     getNodeDisplayName,
     isNodeOnline,
+    isPanoHostNode,
     newerNodeMetrics,
     NODE_METRICS_INTERVAL_KEY,
     NodeKinds,
@@ -237,6 +268,7 @@
     nodeStatusColour,
     nodeStatusLabel,
     normalizeDaemonUpdate,
+    panoHostManageUrl,
     requestNodeUpdate,
   } from '$lib/nodes.util.js';
   import { showServerActionError } from '$lib/servers.util.js';
@@ -306,6 +338,7 @@
   const node = $derived(
     liveNode && Number(liveNode.id) === Number(data.node?.id) ? liveNode : data.node,
   );
+  const panoHost = $derived(isPanoHostNode(node));
   const unreachablePath = $derived.by(() => {
     const path = node?.unreachable?.downloadPath;
 
