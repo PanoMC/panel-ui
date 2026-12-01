@@ -150,7 +150,8 @@ export function isNodeApproved(node) {
  * @returns {boolean}
  */
 export function isNodeUsable(node) {
-  return isNodeOnline(node) && isNodeApproved(node);
+  // A local node left over on a Pano that now runs on Pano Host is never started again.
+  return isNodeOnline(node) && isNodeApproved(node) && node?.localUnavailable !== true;
 }
 
 /**
@@ -539,7 +540,8 @@ export async function fetchNodes(request) {
 
   nodes.forEach((node) => cacheNode(node));
 
-  return { status: 'ok', nodes };
+  // On Pano Host no local node is ever offered; the panel points at the Pano Host account instead.
+  return { status: 'ok', nodes, hosted: body?.hosted === true };
 }
 
 /*

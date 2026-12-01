@@ -103,6 +103,10 @@
             {/each}
           </div>
         {:else if step === STEP_NODE}
+          {#if nodesHosted && !nodesLoading}
+            <!-- Pano Host never runs a local node: servers are added from the Pano Host account. -->
+            <HostedLocalNodeNotice />
+          {/if}
           {#if nodesLoading}
             <div class="text-center py-4">
               <span class="spinner-border" role="status" aria-hidden="true"></span>
@@ -761,6 +765,7 @@
 
   import DragAndDropZone from '$lib/components/DragAndDropZone.svelte';
   import NoContent from '$lib/components/NoContent.svelte';
+  import HostedLocalNodeNotice from '$lib/components/servers/HostedLocalNodeNotice.svelte';
   import UploadProgress from '$lib/components/UploadProgress.svelte';
   import SearchInput from '$lib/components/SearchInput.svelte';
   import SoftwareLogo from '$lib/components/servers/SoftwareLogo.svelte';
@@ -840,6 +845,8 @@
   let nodes = $state([]);
   let nodesLoading = $state(false);
   let nodesUnavailable = $state(false);
+  /** This Pano runs on Pano Host: no local node, servers come from the Pano Host account. */
+  let nodesHosted = $state(false);
   let nodeId = $state(null);
   let localSetupBusy = $state(false);
 
@@ -1620,6 +1627,7 @@
     }
 
     nodesUnavailable = false;
+    nodesHosted = result.hosted === true;
     nodes = result.nodes;
 
     if (nodeId == null && usableNodes.length === 1) {

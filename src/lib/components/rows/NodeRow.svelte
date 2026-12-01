@@ -62,7 +62,14 @@
   <td class="align-middle text-nowrap">
     <span class="badge text-bg-{nodeStatusColour(node)}">{$_(nodeStatusLabel(node))}</span>
   </td>
-  <td class="align-middle text-nowrap">{kindLabel(node)}</td>
+  <td class="align-middle text-nowrap">
+    {kindLabel(node)}
+    {#if node?.localUnavailable}
+      <!-- A local node kept from before this Pano moved to Pano Host: shown, never started. -->
+      <span class="badge text-bg-secondary ms-1"
+        >{$_('pages.servers.nodes.local-unavailable-hosted')}</span>
+    {/if}
+  </td>
   <td class="align-middle text-break">
     {node.version || '—'}
     {#if node.updateAvailable && !updateUnderway}

@@ -75,6 +75,11 @@
           </ul>
         </div>
 
+        {#if localNodeHosted && phase === Phases.FORM}
+          <!-- Pano Host never runs a local node: its tab stays closed and this says where servers come from. -->
+          <HostedLocalNodeNotice />
+        {/if}
+
         {#if tab === 'manual'}
           {#if pairingUnavailable}
             <div class="alert alert-warning mb-0 d-flex align-items-start" role="alert">
@@ -681,6 +686,7 @@
   } from '$lib/panelRealtime.js';
 
   import NodeBootstrapLog from '$lib/components/servers/NodeBootstrapLog.svelte';
+  import HostedLocalNodeNotice from '$lib/components/servers/HostedLocalNodeNotice.svelte';
   import { showError, showSuccess } from '$lib/components/ToastContainer.svelte';
 
   const TABS = [
@@ -758,6 +764,8 @@
   let localSetupBusy = $state(false);
   /** A local node is already paired: there is only one, so its tab stays closed. */
   let localNodeExists = $state(false);
+  /** This Pano runs on Pano Host, where a local node is never run: its tab stays closed. */
+  let localNodeHosted = $state(false);
 
   let code = $state('');
   let command = $state('');
@@ -917,6 +925,10 @@
       return 'components.modals.add-node.no-permission';
     }
 
+    if (entry.id === 'local' && localNodeHosted) {
+      return 'pages.servers.nodes.local-hosted';
+    }
+
     if (entry.id === 'local' && localNodeExists) {
       return 'components.modals.add-node.local-exists';
     }
@@ -974,6 +986,10 @@
     }
 
     if (result.status === 'error') {
+      if (result.error === 'LOCAL_NODE_DISABLED_HOSTED') {
+        localNodeHosted = true;
+      }
+
       // The backend's own sentence when it has one; the translated code otherwise.
       failLocalSetup(result.message || $_(serverActionErrorKey(result.error)));
 
@@ -1608,7 +1624,8 @@
       const status = canManageNodes ? await fetchLocalNodeStatus() : null;
 
       localNodeExists = status?.status === 'ok' && status.local?.nodeId != null;
-      tab = canManageNodes && !localNodeExists ? 'local' : 'manual';
+      localNodeHosted = status?.status === 'ok' && status.local?.hosted === true;
+      tab = canManageNodes && !localNodeExists && !localNodeHosted ? 'local' : 'manual';
 
       modalInstance?.show();
     };
